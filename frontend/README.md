@@ -2,7 +2,7 @@
 
 React + JavaScript (JSX) frontend for the existing Student Buddy Node/Express/MongoDB backend in this repository.
 
-> Phase 0 delivers the foundation only: design system, layout shell, routing and the reusable component library. No screen fetches data yet, and there is no mock data anywhere.
+> Phase 0 delivered the foundation (design system, layout shell, routing, component library). Phase 1 adds authentication against the existing `/api/auth` routes. Feature screens are still placeholders and there is no mock data anywhere.
 
 ## Stack
 
@@ -24,11 +24,21 @@ Node 22 is required (`.nvmrc`); `nvm use` picks it up.
 
 ## Backend connection
 
-`/api` requests are proxied by Vite to the Express server (`VITE_API_PROXY_TARGET`, default `http://localhost:5000`). Start the backend with `npm run dev` from the repository root.
+The base URL is `VITE_API_URL` (default `/api`). In dev, `/api` is proxied by Vite to the Express server (`VITE_API_PROXY_TARGET`, default `http://localhost:5000`), so no CORS change is needed. Start the backend with `npm run dev` from the repository root.
+
+The backend also needs `CLIENT_URL=http://localhost:5173` in its `.env` so the emailed verification and reset links point at this app.
 
 - `src/api/axiosClient.js` — the single axios instance (bearer token + 401 handling).
 - `src/api/endpoints.js` — a mirror of the routes in `src/routes/*.routes.js`. Never invent endpoints; add them here first.
 - `src/services/*.js` — one module per backend router.
+
+## Authentication
+
+`AuthContext` owns the session. The token and user are cached in localStorage (`sb.token` / `sb.user`) and the profile is re-fetched from `GET /api/user/me` on boot, so a revoked token signs the user out before any protected screen renders.
+
+Requests get `Authorization: Bearer <token>` from a request interceptor. A 401 from any non-`/auth` route clears the session and bounces to `/login`; a 401 from `/auth/login` is a wrong-password form error and deliberately does not sign anyone out.
+
+`ProtectedRoute` wraps the app shell and `PublicOnlyRoute` keeps signed-in users off the auth screens. `/verify-email/:token` stays open to both.
 
 ## Structure
 

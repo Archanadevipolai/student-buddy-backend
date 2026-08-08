@@ -15,34 +15,43 @@ import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
+import VerifyEmailPage from "../pages/auth/VerifyEmailPage";
+import ProtectedRoute from "./ProtectedRoute";
+import PublicOnlyRoute from "./PublicOnlyRoute";
 import PATHS from "./paths";
 
-/**
- * Route tree for the app shell.
- * Phase 1 wraps the AppLayout branch in <ProtectedRoute /> once /api/auth
- * login is connected.
- */
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<AuthLayout />}>
-        <Route path={PATHS.login} element={<LoginPage />} />
-        <Route path={PATHS.register} element={<RegisterPage />} />
-        <Route path={PATHS.forgotPassword} element={<ForgotPasswordPage />} />
-        <Route path={PATHS.resetPassword} element={<ResetPasswordPage />} />
+        {/* Verification runs from an emailed link, so it stays reachable
+            whether or not somebody is signed in. */}
+        <Route path={PATHS.verifyEmail} element={<VerifyEmailPage />} />
+
+        <Route element={<PublicOnlyRoute />}>
+          <Route path={PATHS.login} element={<LoginPage />} />
+          <Route path={PATHS.register} element={<RegisterPage />} />
+          <Route path={PATHS.forgotPassword} element={<ForgotPasswordPage />} />
+          <Route path={PATHS.resetPassword} element={<ResetPasswordPage />} />
+        </Route>
       </Route>
 
       <Route element={<AppLayout />}>
-        <Route path={PATHS.root} element={<Navigate to={PATHS.dashboard} replace />} />
-        <Route path={PATHS.dashboard} element={<DashboardPage />} />
-        <Route path={PATHS.problems} element={<ProblemsPage />} />
-        <Route path={PATHS.problemDetail} element={<ProblemDetailPage />} />
-        <Route path={PATHS.revision} element={<RevisionPage />} />
-        <Route path={PATHS.aiMentor} element={<AiMentorPage />} />
-        <Route path={PATHS.analytics} element={<AnalyticsPage />} />
-        <Route path={PATHS.profile} element={<ProfilePage />} />
-        <Route path={PATHS.settings} element={<SettingsPage />} />
         <Route path="/design-system" element={<DesignSystemPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path={PATHS.root} element={<Navigate to={PATHS.dashboard} replace />} />
+          <Route path={PATHS.dashboard} element={<DashboardPage />} />
+          <Route path={PATHS.problems} element={<ProblemsPage />} />
+          <Route path={PATHS.problemDetail} element={<ProblemDetailPage />} />
+          <Route path={PATHS.revision} element={<RevisionPage />} />
+          <Route path={PATHS.aiMentor} element={<AiMentorPage />} />
+          <Route path={PATHS.analytics} element={<AnalyticsPage />} />
+          <Route path={PATHS.profile} element={<ProfilePage />} />
+          <Route path={PATHS.settings} element={<SettingsPage />} />
+        </Route>
       </Route>
 
       <Route path={PATHS.notFound} element={<NotFoundPage />} />

@@ -4,6 +4,7 @@ export const PATHS = {
   register: "/register",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password/:token",
+  verifyEmail: "/verify-email/:token",
   dashboard: "/dashboard",
   problems: "/problems",
   problemDetail: "/problems/:id",
