@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --sb-background: #f8f1e6;
+    --sb-surface: #fffdf9;
+    --sb-card: #fff9f1;
+    --sb-coral: #ff7a45;
+    --sb-peach: #ffb07c;
+    --sb-peach-light: #ffd8bd;
+    --sb-text: #171717;
+    --sb-text-muted: #77716b;
+    --sb-line: #ede0cf;
+    --sb-success: #4f9d69;
+    --sb-error: #d9605a;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-ink antialiased;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-bold text-ink;
+    text-wrap: balance;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-coral-500/60 ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    background-color: var(--sb-peach-light);
+    color: var(--sb-text);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #e6d7c3;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .sb-card {
+    @apply rounded-2xl border border-line bg-card shadow-soft;
+  }
+
+  .sb-page {
+    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10;
+  }
+
+  /* Soft decorative blobs used sparingly in page backgrounds. */
+  .sb-blob {
+    @apply pointer-events-none absolute rounded-full blur-3xl;
+  }
+}
+
+@layer utilities {
+  .sb-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sb-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.6) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: shimmer 1.6s infinite;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
