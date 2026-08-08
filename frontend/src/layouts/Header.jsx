@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, LogOut, Menu, Search, Settings, User } from "lucide-react";
 import useUI from "../hooks/useUI";
 import useAuth from "../hooks/useAuth";
@@ -8,6 +8,8 @@ import Input from "../components/ui/Input";
 import Dropdown, { DropdownDivider, DropdownItem, DropdownLabel } from "../components/ui/Dropdown";
 import { LogoMark } from "../components/common/Logo";
 import { primaryNav, secondaryNav } from "../routes/navigation";
+import PATHS from "../routes/paths";
+import useToast from "../hooks/useToast";
 
 function useCurrentSectionLabel() {
   const { pathname } = useLocation();
@@ -19,8 +21,17 @@ function useCurrentSectionLabel() {
 
 export default function Header() {
   const { openMobileNav } = useUI();
-  const { user, clearSession } = useAuth();
+  const { user, logout } = useAuth();
   const sectionLabel = useCurrentSectionLabel();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const displayName = user?.fullName ?? "Account";
+
+  const handleSignOut = () => {
+    logout();
+    toast.success("Signed out", "See you next session.");
+    navigate(PATHS.login, { replace: true });
+  };
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-background/85 backdrop-blur-md">
@@ -67,18 +78,25 @@ export default function Header() {
                 type="button"
                 className="flex items-center gap-2.5 rounded-pill border border-line bg-card py-1 pl-1 pr-3 transition-colors hover:border-coral-300"
               >
-                <Avatar size="sm" name={user?.name ?? "Guest"} src={user?.avatar} />
+                <Avatar size="sm" name={displayName} src={user?.avatar} />
                 <span className="hidden max-w-28 truncate text-sm font-semibold text-ink sm:block">
-                  {user?.name ?? "Guest"}
+                  {displayName}
                 </span>
               </button>
             }
           >
             <DropdownLabel>{user?.email ?? "Not signed in"}</DropdownLabel>
-            <DropdownItem icon={<User className="h-4 w-4" />}>Profile</DropdownItem>
-            <DropdownItem icon={<Settings className="h-4 w-4" />}>Settings</DropdownItem>
+            <DropdownItem icon={<User className="h-4 w-4" />} onClick={() => navigate(PATHS.profile)}>
+              Profile
+            </DropdownItem>
+            <DropdownItem
+              icon={<Settings className="h-4 w-4" />}
+              onClick={() => navigate(PATHS.settings)}
+            >
+              Settings
+            </DropdownItem>
             <DropdownDivider />
-            <DropdownItem danger icon={<LogOut className="h-4 w-4" />} onClick={clearSession}>
+            <DropdownItem danger icon={<LogOut className="h-4 w-4" />} onClick={handleSignOut}>
               Sign out
             </DropdownItem>
           </Dropdown>

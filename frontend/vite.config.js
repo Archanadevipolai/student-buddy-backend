@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Dev requests to /api are proxied to the existing Express backend.
+// Dev requests to /api are proxied to the existing Express backend, so
+// VITE_API_URL can stay a relative /api and no CORS setup is needed.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
